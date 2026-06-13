@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <title>Consola de Pruebas - Web Services UV</title>
+    <style>
+        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; padding: 30px; background-color: #f0f2f5; color: #333; }
+        .container { max-width: 800px; margin: auto; background: white; padding: 20px; border-radius: 10px; box-shadow: 0 4px 6px rgba(0,0,0,0.1); }
+        h1 { color: #0056b3; border-bottom: 2px solid #eee; padding-bottom: 10px; }
+        .section { margin-bottom: 30px; padding: 15px; border: 1px solid #e1e4e8; border-radius: 6px; }
+        button { background: #007bff; color: white; border: none; padding: 10px 20px; border-radius: 5px; cursor: pointer; font-size: 14px; }
+        button:hover { background: #0056b3; }
+        pre { background: #272822; color: #f8f8f2; padding: 15px; border-radius: 5px; overflow-x: auto; min-height: 40px; }
+        .error { color: #ff6b6b; font-weight: bold; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Consola de Pruebas de Web Services</h1>
+
+        <div class="section">
+            <h2>1. Web Service JSON (REST)</h2>
+            <p>Este servicio devuelve datos en formato JSON puro.</p>
+            <button onclick="testRest('GET')">Ver Estado (GET)</button>
+            <button onclick="testRest('POST')">Enviar Datos (POST)</button>
+            <pre id="rest-output">Haz clic en un botón para ver la respuesta...</pre>
+        </div>
+
+        <div class="section">
+            <h2>2. Web Service SOAP</h2>
+            <p>Para SOAP, el navegador no puede mostrar la respuesta JSON directamente, por lo que usamos el cliente PHP:</p>
+            <button onclick="testSoap()" style="background: #28a745;">Ejecutar Cliente SOAP</button>
+            <pre id="soap-output">Haz clic para ejecutar el cliente SOAP...</pre>
+        </div>
+    </div>
+
+    <script>
+        async function testRest(method) {
+            const output = document.getElementById('rest-output');
+            output.className = '';
+            output.textContent = 'Consultando...';
+            try {
+                const options = { method: method };
+                if (method === 'POST') {
+                    options.headers = { 'Content-Type': 'application/json' };
+                    options.body = JSON.stringify({ usuario: 'Alumno_UV', accion: 'PruebaExitosa' });
+                }
+                const response = await fetch('api_rest.php', options);
+                const data = await response.json();
+                output.textContent = JSON.stringify(data, null, 4);
+            } catch (e) {
+                output.className = 'error';
+                output.textContent = 'Error: ' + e.message + '\n\nTip: Verifica que Apache esté encendido y que el archivo api_rest.php no tenga errores de sintaxis.';
+            }
+        }
+
+        async function testSoap() {
+            const output = document.getElementById('soap-output');
+            output.className = '';
+            output.textContent = 'Conectando con el servidor SOAP...';
+            try {
+                const response = await fetch('soap_cliente.php');
+                const data = await response.text();
+                output.innerHTML = data;
+            } catch (e) {
+                output.className = 'error';
+                output.textContent = 'Error al ejecutar el cliente: ' + e.message;
+            }
+        }
+    </script>
+</body>
+</html>
